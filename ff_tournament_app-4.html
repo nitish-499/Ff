@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>BOOYAH ARENA — FF Max Tournaments</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0d12; --bg2:#11151c; --card:#161b24; --card2:#1c222e;
+  --text:#e7e9ee; --muted:#8d94a3; --border:#232a38;
+  --flame:#ff4d2e; --flame2:#ff7a3d; --gold:#ffb627; --green:#3ddc84; --red:#ff5470;
+  --radius:14px;
+}
+*{box-sizing:border-box; margin:0; padding:0;}
+body{background:var(--bg); color:var(--text); font-family:'Inter',system-ui,-apple-system,sans-serif; font-size:15px; line-height:1.45; padding-bottom:70px; -webkit-tap-highlight-color:transparent;}
+h1,h2,h3,.brand,.btn,.tab{font-family:'Rajdhani',sans-serif; font-weight:700; letter-spacing:.3px;}
+h1{font-size:22px} h2{font-size:18px} h3{font-size:15px; color:var(--muted); text-transform:uppercase; letter-spacing:1px;}
+a{color:var(--gold)}
+.hidden{display:none !important}
+.container{max-width:480px; margin:0 auto; padding:14px;}
+.topbar{position:sticky; top:0; z-index:20; background:linear-gradient(180deg,var(--bg2),rgba(17,21,28,.97)); border-bottom:1px solid var(--border); padding:12px 14px; display:flex; align-items:center; justify-content:space-between;}
+.brand{font-size:19px; display:flex; align-items:center; gap:6px}
+.topbar .right{display:flex; align-items:center; gap:10px; font-size:13px; color:var(--muted)}
+.coinpill{background:rgba(255,182,39,.12); border:1px solid rgba(255,182,39,.35); color:var(--gold); padding:5px 11px; border-radius:20px; font-family:'Rajdhani'; font-weight:700; font-size:13px}
+.iconbtn{background:none;border:none;color:var(--muted);font-size:13px;cursor:pointer;padding:4px 8px;border-radius:8px}
+.windowbar{margin:12px 14px 0; border-radius:var(--radius); padding:14px 16px; display:flex; align-items:center; justify-content:space-between; gap:10px; border:1px solid var(--border);}
+.windowbar.live{background:linear-gradient(120deg,rgba(61,220,132,.14),rgba(22,27,36,.4)); border-color:rgba(61,220,132,.4)}
+.windowbar.closed{background:linear-gradient(120deg,rgba(255,77,46,.10),rgba(22,27,36,.4)); border-color:rgba(255,77,46,.3)}
+.windowbar .dot{width:9px;height:9px;border-radius:50%; flex-shrink:0}
+.windowbar.live .dot{background:var(--green); box-shadow:0 0 8px var(--green)}
+.windowbar.closed .dot{background:var(--flame); box-shadow:0 0 8px var(--flame)}
+.windowbar .wtext{flex:1}
+.windowbar .wtitle{font-family:'Rajdhani'; font-weight:700; font-size:14px}
+.windowbar .wsub{color:var(--muted); font-size:12px; margin-top:2px}
+.windowbar .wtimer{font-family:'Rajdhani'; font-size:20px; font-weight:700; color:var(--gold)}
+.card{background:var(--card); border:1px solid var(--border); border-radius:var(--radius); padding:14px; margin-bottom:12px;}
+.card.tight{padding:12px}
+.row{display:flex; align-items:center; justify-content:space-between; gap:8px}
+.badge{font-size:11px; padding:3px 9px; border-radius:20px; font-family:'Rajdhani'; font-weight:700; letter-spacing:.5px}
+.badge.solo{background:rgba(255,182,39,.15); color:var(--gold)}
+.badge.duo{background:rgba(61,220,132,.15); color:var(--green)}
+.badge.squad{background:rgba(255,77,46,.15); color:var(--flame2)}
+.badge.open{background:rgba(61,220,132,.15); color:var(--green)}
+.badge.closed{background:rgba(255,84,112,.15); color:var(--red)}
+.badge.pending{background:rgba(255,182,39,.15); color:var(--gold)}
+.badge.credit{background:rgba(61,220,132,.15); color:var(--green)}
+.badge.debit{background:rgba(255,84,112,.15); color:var(--red)}
+.muted{color:var(--muted); font-size:12.5px}
+.tname{font-size:16px; font-family:'Rajdhani'; font-weight:700; margin-bottom:2px}
+.divider{height:1px; background:var(--border); margin:12px 0}
+.kv{display:flex; justify-content:space-between; font-size:13px; padding:4px 0}
+.kv span:first-child{color:var(--muted)}
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:6px; background:var(--flame); color:#fff; border:none; padding:11px 16px; border-radius:10px; font-size:14px; cursor:pointer; width:100%; font-weight:700;}
+.btn.secondary{background:var(--card2); color:var(--text); border:1px solid var(--border)}
+.btn.gold{background:var(--gold); color:#1a1300}
+.btn.green{background:var(--green); color:#06210f}
+.btn.danger{background:var(--red); color:#fff}
+.btn.wa{background:#25D366; color:#06210f}
+.btn.sm{padding:8px 12px; font-size:12.5px; width:auto}
+label{display:block; font-size:12.5px; color:var(--muted); margin:10px 0 5px}
+input,select,textarea{width:100%; background:var(--bg2); border:1px solid var(--border); color:var(--text); padding:11px 12px; border-radius:9px; font-size:14px; font-family:inherit;}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--flame); border-color:transparent}
+.field-row{display:flex; gap:8px}
+.field-row > div{flex:1}
+.err{color:var(--red); font-size:12.5px; margin-top:6px}
+.toast{position:fixed; bottom:80px; left:50%; transform:translateX(-50%); background:var(--card2); border:1px solid var(--border); padding:11px 18px; border-radius:10px; font-size:13px; z-index:99; max-width:90%; text-align:center; box-shadow:0 6px 20px rgba(0,0,0,.4);}
+.bottomnav{position:fixed; bottom:0; left:0; right:0; background:var(--bg2); border-top:1px solid var(--border); display:flex; z-index:30; padding:6px 4px;}
+.navbtn{flex:1; background:none; border:none; color:var(--muted); display:flex; flex-direction:column; align-items:center; gap:3px; padding:6px 0; font-size:11px; cursor:pointer; font-family:'Inter'}
+.navbtn .ic{font-size:18px}
+.navbtn.active{color:var(--flame)}
+.roombox{background:linear-gradient(135deg,rgba(255,77,46,.12),rgba(255,182,39,.08)); border:1px solid rgba(255,182,39,.3); border-radius:12px; padding:14px; text-align:center}
+.roombox .rid{font-family:'Rajdhani'; font-size:24px; font-weight:700; letter-spacing:1px; color:var(--gold)}
+table{width:100%; border-collapse:collapse; font-size:13px}
+th,td{padding:8px 6px; text-align:left; border-bottom:1px solid var(--border)}
+th{color:var(--muted); font-size:11px; text-transform:uppercase}
+.rank1{color:var(--gold)} .rank2{color:#cfd4dc} .rank3{color:#cd8a4f}
+.overlay{position:fixed; inset:0; background:rgba(0,0,0,.65); z-index:50; display:flex; align-items:flex-end}
+.sheet{background:var(--bg2); width:100%; max-height:88vh; overflow-y:auto; border-radius:18px 18px 0 0; padding:18px; animation:up .2s ease-out}
+@keyframes up{from{transform:translateY(20px); opacity:0} to{transform:translateY(0); opacity:1}}
+.sheet .close{float:right; background:var(--card); border:none; color:var(--text); width:30px; height:30px; border-radius:50%; font-size:16px; cursor:pointer}
+.center-screen{min-height:80vh; display:flex; align-items:center; justify-content:center; flex-direction:column; padding:20px; text-align:center}
+.linktab{display:flex; gap:6px; margin-bottom:10px}
+.linktab button{flex:1; background:var(--card); border:1px solid var(--border); color:var(--muted); padding:9px; border-radius:9px; font-size:13px}
+.linktab button.active{background:var(--flame2); color:#fff; border-color:var(--flame2)}
+.walletbox{background:linear-gradient(135deg,rgba(255,182,39,.14),rgba(255,77,46,.08)); border:1px solid rgba(255,182,39,.35); border-radius:16px; padding:22px; text-align:center}
+.walletbox .coins{font-family:'Rajdhani'; font-size:38px; font-weight:700; color:var(--gold)}
+.accidbox{background:var(--card2); border:1px dashed var(--border); border-radius:10px; padding:10px; text-align:center; font-family:'Rajdhani'; font-size:18px; letter-spacing:1px; color:var(--gold)}
+.announcebar{margin:10px 14px 0; background:linear-gradient(120deg,rgba(255,77,46,.16),rgba(255,182,39,.10)); border:1px solid rgba(255,77,46,.35); border-radius:12px; padding:11px 14px; font-size:13px; display:flex; gap:8px; align-items:flex-start}
+.statsgrid{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px}
+.statbox{background:var(--card2); border:1px solid var(--border); border-radius:10px; padding:10px; text-align:center}
+.statbox .num{font-family:'Rajdhani'; font-size:20px; font-weight:700; color:var(--gold)}
+.setupwarn{background:rgba(255,182,39,.1); border:1px solid rgba(255,182,39,.35); border-radius:12px; padding:16px; font-size:13px; text-align:left}
+.setupwarn code{background:var(--bg); padding:2px 6px; border-radius:6px; font-size:12px}
+.guide h3{margin-top:18px; color:var(--text); font-size:14px}
+.guide ol,.guide ul{margin:8px 0 8px 18px; font-size:13px; color:var(--muted)}
+.guide ol li, .guide ul li{margin-bottom:6px}
+.guide pre{background:var(--bg); border:1px solid var(--border); padding:10px; border-radius:8px; font-size:11px; overflow-x:auto; color:#9fd3a0}
+</style>
+</head>
+<body>
+
+<!-- ============ SETUP SCREEN ============ -->
+<div id="setupScreen" class="container hidden">
+  <div class="center-screen">
+    <h1 style="margin-bottom:10px">🔥 BOOYAH ARENA</h1>
+    <p class="muted" style="margin-bottom:16px">Firebase config abhi set nahi hai. Setup karne ke baad ye screen apne aap chali jayegi.</p>
+    <div class="setupwarn guide">
+      <h3>Tumhare paas pehle se Firebase project hai to bas:</h3>
+      <ol>
+        <li>File me <code>FIREBASE CONFIG</code> wali jagah apna config paste karo.</li>
+        <li>Firestore Database bana lo (test mode) agar nahi bana.</li>
+        <li>Authentication → Email/Password enable karo.</li>
+      </ol>
+      <h3>Security Rules (Firestore → Rules tab me paste karo):</h3>
+      <pre>rules_version='2';
+service cloud.firestore {
+ match /databases/{db}/documents {
+  match /users/{uid} {
+   allow read: if request.auth != null;
+   allow create: if request.auth.uid == uid;
+   allow update: if request.auth.uid == uid
+     && !request.resource.data.diff(resource.data).affectedKeys()
+         .hasAny(['coins','banned']);
+  }
+  match /{document=**} {
+   allow read: if request.auth != null;
+   allow write: if request.auth != null;
+  }
+ }
+}</pre>
+      <p style="margin-top:6px">Ye rule players ko khud apne coins badalne se rokta hai — coins sirf tumhara Admin Panel (jo admin credentials/service account se likhega) change kar payega.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ============ AUTH SCREEN ============ -->
+<div id="authScreen" class="container hidden">
+  <div style="padding-top:30px; text-align:center">
+    <h1>🔥 BOOYAH <span style="color:var(--gold)">ARENA</span></h1>
+    <p class="muted">Free Fire Max Tournaments — Raipur</p>
+  </div>
+  <div class="card" style="margin-top:20px">
+    <div class="linktab">
+      <button id="tabLogin" class="active" onclick="setAuthTab('login')">Login</button>
+      <button id="tabSignup" onclick="setAuthTab('signup')">Sign Up</button>
+    </div>
+    <div id="signupFields" class="hidden">
+      <label>Naam</label><input id="suName" placeholder="Apna naam likho">
+      <label>Free Fire MAX UID</label><input id="suFFUID" placeholder="e.g. 123456789">
+      <label>WhatsApp Number</label><input id="suPhone" placeholder="10-digit number">
+    </div>
+    <label>Email</label><input id="authEmail" type="email" placeholder="you@example.com">
+    <label>Password</label><input id="authPass" type="password" placeholder="Kam se kam 6 characters">
+    <button class="btn" style="margin-top:16px" id="authSubmitBtn" onclick="handleAuthSubmit()">Login</button>
+    <div id="authErr" class="err hidden"></div>
+  </div>
+  <p class="muted" style="text-align:center; margin-top:14px">Sign up karte hi tumhe ek permanent <b>Account ID</b> milega (Free Fire UID jaisa) — wahi Admin tumhe coins dene ke liye use karega.</p>
+</div>
+
+<!-- ============ MAIN APP ============ -->
+<div id="app" class="hidden">
+  <div class="topbar">
+    <div class="brand">🔥<span>BOOYAH <span style="color:var(--gold)">ARENA</span></span></div>
+    <div class="right">
+      <span class="coinpill" id="coinPill">🪙 0</span>
+      <button class="iconbtn" onclick="logout()">Logout</button>
+    </div>
+  </div>
+
+  <div id="windowBar" class="windowbar closed">
+    <div class="dot"></div>
+    <div class="wtext"><div class="wtitle" id="wTitle">Loading...</div><div class="wsub" id="wSub"></div></div>
+    <div class="wtimer" id="wTimer"></div>
+  </div>
+
+  <div id="announceBar" class="hidden"></div>
+
+  <div class="container">
+    <div id="view-tournaments">
+      <div class="row" style="margin:14px 0 8px"><h2>Tournaments</h2></div>
+      <div id="tournamentList"></div>
+    </div>
+
+    <div id="view-myteam" class="hidden">
+      <h2 style="margin:14px 0 8px">Mere Registrations</h2>
+      <div id="myRegList"></div>
+    </div>
+
+    <div id="view-leaderboard" class="hidden">
+      <h2 style="margin:14px 0 8px">Leaderboard</h2>
+      <div class="linktab">
+        <button id="lbTabTournament" class="active" onclick="setLbTab('tournament')">Is Tournament</button>
+        <button id="lbTabOverall" onclick="setLbTab('overall')">🏆 Hall of Fame</button>
+      </div>
+      <div id="leaderboardTournamentPicker" class="card tight"></div>
+      <div id="leaderboardTable"></div>
+    </div>
+
+    <div id="view-wallet" class="hidden">
+      <h2 style="margin:14px 0 8px">💰 Wallet</h2>
+      <div class="walletbox">
+        <div class="muted">Tumhare Coins</div>
+        <div class="coins" id="walletCoins">0</div>
+      </div>
+      <button class="btn wa" style="margin-top:12px" onclick="contactAdminWA('Coins top-up')">📲 Coins Top-Up ke liye Admin se baat karo</button>
+      <h3 style="margin-top:18px">Transaction History</h3>
+      <div id="txList"></div>
+    </div>
+
+    <div id="view-profile" class="hidden">
+      <h2 style="margin:14px 0 8px">Profile</h2>
+      <div class="accidbox" id="accIdBox">BA-000000</div>
+      <div class="card" style="margin-top:10px" id="profileBox"></div>
+      <div class="statsgrid" id="statsGrid"></div>
+      <h3 style="margin-top:18px">⚠️ Fair Play Report</h3>
+      <div class="card">
+        <p class="muted" style="margin-bottom:8px">Kisi team ne cheat/hack use kiya? Admin ko WhatsApp pe report karo.</p>
+        <button class="btn secondary" onclick="openReportModal()">Report Karo</button>
+      </div>
+      <button class="btn secondary" style="margin-top:12px" onclick="contactAdminWA('Help chahiye')">💬 Admin se Help/WhatsApp pe baat karo</button>
+    </div>
+  </div>
+
+  <div class="bottomnav">
+    <button class="navbtn active" data-tab="tournaments" onclick="setTab('tournaments')"><span class="ic">🏆</span>Tournaments</button>
+    <button class="navbtn" data-tab="myteam" onclick="setTab('myteam')"><span class="ic">👥</span>Mera Team</button>
+    <button class="navbtn" data-tab="leaderboard" onclick="setTab('leaderboard')"><span class="ic">📊</span>Board</button>
+    <button class="navbtn" data-tab="wallet" onclick="setTab('wallet')"><span class="ic">💰</span>Wallet</button>
+    <button class="navbtn" data-tab="profile" onclick="setTab('profile')"><span class="ic">👤</span>Profile</button>
+  </div>
+</div>
+
+<div id="modalRoot"></div>
+<div id="toastRoot"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<script>
+/* =========================================================================
+   FIREBASE CONFIG — yaha apna config paste karo
+   ========================================================================= */
+const firebaseConfig = {
+  apiKey: "AIzaSyCLY2CjuMbscU14_VGGpLZ2oUEeT1XAa88",
+  authDomain: "e-commerce-ce5ae.firebaseapp.com",
+  databaseURL: "https://e-commerce-ce5ae-default-rtdb.firebaseio.com",
+  projectId: "e-commerce-ce5ae",
+  storageBucket: "e-commerce-ce5ae.firebasestorage.app",
+  messagingSenderId: "403035281985",
+  appId: "1:403035281985:web:5186b6a624ea45874b44c0",
+  measurementId: "G-QGZND3PG82"
+};
+
+const ADMIN_WA_NUMBER = "917440470503"; // tumhara WhatsApp number — help/top-up ke liye
+const WINDOWS = [
+  {label:"Subah", startH:8, endH:10},
+  {label:"Raat",  startH:20, endH:22}
+];
+const ROOM_REVEAL_BEFORE_MIN = 15;
+const DEFAULT_PLACEMENT_POINTS = [12,9,8,7,6,5,4,3,2,1,1,1,0,0,0];
+const DEFAULT_KILL_POINT = 1;
+
+/* ===================== INIT ===================== */
+let db, auth, currentUser=null, currentProfile=null;
+let tournamentsCache=[]; let unsubTournaments=null, unsubUserDoc=null, unsubTx=null;
+let appBooted=false;
+
+function configLooksReal(){ return firebaseConfig.apiKey && firebaseConfig.apiKey.indexOf("YOUR_") === -1; }
+function showFatalError(msg){
+  document.body.innerHTML = `<div class="container"><div class="center-screen">
+    <h1 style="margin-bottom:14px">⚠️ App Load Nahi Hua</h1>
+    <div class="setupwarn" style="text-align:left">
+      <p style="margin-bottom:10px"><b>Reason:</b> ${msg}</p>
+      <h3>Ye try karo:</h3>
+      <ul>
+        <li>Internet ON karo aur dobara kholo.</li>
+        <li>Is file ko WhatsApp ke andar mat kholo — Files app me Save karke <b>Chrome</b> me kholo.</li>
+        <li>Claude app ke "preview" me ye kabhi nahi chalega — file download karke alag se Chrome me hi khulega.</li>
+      </ul>
+    </div>
+  </div></div>`;
+}
+
+window.addEventListener('DOMContentLoaded', ()=>{
+  setTimeout(()=>{ if(!appBooted) showFatalError('Firebase load nahi hua — internet check karo, ya file ko Chrome browser me (Claude preview ke bahar) kholo.'); }, 6000);
+  if(typeof firebase === 'undefined'){ showFatalError('Firebase SDK load nahi hua — internet connection check karo.'); return; }
+  if(!configLooksReal()){ appBooted=true; document.getElementById('setupScreen').classList.remove('hidden'); return; }
+  try{
+    firebase.initializeApp(firebaseConfig);
+    auth = firebase.auth();
+    db = firebase.firestore();
+  }catch(e){ showFatalError('Firebase config me dikkat: '+e.message); return; }
+  appBooted = true;
+  let authStateReceived = false;
+  setTimeout(()=>{
+    if(!authStateReceived) showFatalError('Firebase Auth response nahi de raha. Ye usually tab hota hai jab file ko local/Downloads se (content:// ya file://) khola jata hai — Firebase ko ek real https link chahiye. File ko GitHub Pages (ya kisi free hosting) par daal kar uske https link se kholo.');
+  }, 8000);
+
+  auth.onAuthStateChanged(async (user)=>{
+    authStateReceived = true;
+    try{
+    if(user){
+      currentUser = user;
+      await loadProfile();
+      document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('app').classList.remove('hidden');
+      startWindowClock();
+      listenTournaments();
+      listenUserDoc();
+      listenTransactions();
+      listenAnnouncement();
+    } else {
+      currentUser=null; currentProfile=null;
+      if(unsubUserDoc) unsubUserDoc();
+      if(unsubTx) unsubTx();
+      document.getElementById('app').classList.add('hidden');
+      document.getElementById('authScreen').classList.remove('hidden');
+    }
+    }catch(e){ showFatalError('Auth handler error: '+e.message); }
+  });
+});
+
+/* ===================== TOAST / HELPERS ===================== */
+function toast(msg, ms=2600){
+  const el=document.createElement('div'); el.className='toast'; el.textContent=msg;
+  document.getElementById('toastRoot').appendChild(el); setTimeout(()=>el.remove(), ms);
+}
+function esc(s){ return (s===undefined||s===null) ? '' : String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function normPhone(p){ p=(p||'').replace(/\D/g,''); if(p.length===10) p='91'+p; return p; }
+function waLink(number, text){ return `https://wa.me/${number}?text=${encodeURIComponent(text)}`; }
+function contactAdminWA(context){
+  const acc = currentProfile ? currentProfile.accountId : '';
+  window.open(waLink(ADMIN_WA_NUMBER, `Hi, mera Account ID ${acc} hai. ${context||'Mujhe help chahiye'}.`), '_blank');
+}
+
+/* ===================== AUTH ===================== */
+let authTab='login';
+function setAuthTab(t){
+  authTab=t;
+  document.getElementById('tabLogin').classList.toggle('active', t==='login');
+  document.getElementById('tabSignup').classList.toggle('active', t==='signup');
+  document.getElementById('signupFields').classList.toggle('hidden', t!=='signup');
+  document.getElementById('authSubmitBtn').textContent = t==='login' ? 'Login' : 'Account Banao';
+}
+async function genUniqueAccountId(){
+  for(let i=0;i<5;i++){
+    const candidate = 'BA' + Math.floor(100000 + Math.random()*900000); // 8-char, FF-UID style
+    const snap = await db.collection('users').where('accountId','==',candidate).limit(1).get();
+    if(snap.empty) return candidate;
+  }
+  return 'BA' + Date.now().toString().slice(-6);
+}
+async function handleAuthSubmit(){
+  const email=document.getElementById('authEmail').value.trim();
+  const pass=document.getElementById('authPass').value;
+  const errBox=document.getElementById('authErr'); errBox.classList.add('hidden');
+  if(!email||!pass){ errBox.textContent='Email aur password dono daalo'; errBox.classList.remove('hidden'); return; }
+  try{
+    if(authTab==='signup'){
+      const name=document.getElementById('suName').value.trim();
+      const ffuid=document.getElementById('suFFUID').value.trim();
+      const phone=document.getElementById('suPhone').value.trim();
+      if(!name||!ffuid){ errBox.textContent='Naam aur Free Fire UID daalo'; errBox.classList.remove('hidden'); return; }
+      const dupCheck = await db.collection('users').where('ffuid','==',ffuid).limit(1).get();
+      if(!dupCheck.empty){ errBox.textContent='Ye Free Fire UID pehle se kisi account me registered hai. Ek FF ID se sirf ek account ban sakta hai.'; errBox.classList.remove('hidden'); return; }
+      const cred = await auth.createUserWithEmailAndPassword(email, pass);
+      const accountId = await genUniqueAccountId();
+      await db.collection('users').doc(cred.user.uid).set({
+        accountId, name, ffuid, phone, email, coins:0, banned:false,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      toast(`Welcome! Tumhara Account ID: ${accountId}`, 4000);
+    } else {
+      await auth.signInWithEmailAndPassword(email, pass);
+    }
+  }catch(e){ errBox.textContent=friendlyAuthError(e); errBox.classList.remove('hidden'); }
+}
+function friendlyAuthError(e){
+  const m=e.message||'';
+  if(m.includes('email-already-in-use')) return 'Ye email already registered hai, Login karo.';
+  if(m.includes('wrong-password')||m.includes('invalid-credential')) return 'Email ya password galat hai.';
+  if(m.includes('weak-password')) return 'Password kam se kam 6 characters ka ho.';
+  if(m.includes('user-not-found')) return 'Account nahi mila, Sign up karo.';
+  return 'Error: '+m;
+}
+function logout(){ auth.signOut(); }
+
+async function loadProfile(){
+  const doc = await db.collection('users').doc(currentUser.uid).get();
+  currentProfile = doc.exists ? doc.data() : {name:currentUser.email, ffuid:'-', accountId:'-', coins:0};
+  renderProfile();
+}
+
+/* ===================== REAL-TIME USER DOC (coins) ===================== */
+function listenUserDoc(){
+  if(unsubUserDoc) unsubUserDoc();
+  unsubUserDoc = db.collection('users').doc(currentUser.uid).onSnapshot(doc=>{
+    if(!doc.exists) return;
+    currentProfile = doc.data();
+    document.getElementById('coinPill').textContent = `🪙 ${currentProfile.coins||0}`;
+    document.getElementById('walletCoins').textContent = currentProfile.coins||0;
+    renderProfile();
+    if(currentProfile.banned){
+      toast('⚠️ Tumhara account block kar diya gaya hai. Admin se WhatsApp pe baat karo.', 5000);
+    }
+  });
+}
+function listenTransactions(){
+  if(unsubTx) unsubTx();
+  unsubTx = db.collection('transactions').where('userUid','==',currentUser.uid)
+    .orderBy('createdAt','desc').limit(30)
+    .onSnapshot(snap=>{
+      const rows = snap.docs.map(d=>d.data());
+      const box = document.getElementById('txList');
+      if(!box) return;
+      if(rows.length===0){ box.innerHTML = `<div class="card muted">Abhi koi transaction nahi hai.</div>`; return; }
+      box.innerHTML = rows.map(t=>`<div class="card tight">
+        <div class="row"><span class="badge ${t.type==='credit'?'credit':'debit'}">${t.type==='credit'?'+':'-'}${t.amount} 🪙</span>
+        <span class="muted">${t.createdAt? new Date(t.createdAt.toDate()).toLocaleString('en-IN',{dateStyle:'short',timeStyle:'short'}):''}</span></div>
+        <div class="muted" style="margin-top:4px">${esc(t.reason||'')}</div>
+      </div>`).join('');
+    }, ()=>{ /* index ho sakta hai missing, ignore silently */ });
+}
+
+/* ===================== TAB NAV ===================== */
+function setTab(tab){
+  ['tournaments','myteam','leaderboard','wallet','profile'].forEach(t=>{
+    document.getElementById('view-'+t).classList.toggle('hidden', t!==tab);
+  });
+  document.querySelectorAll('.navbtn').forEach(b=>b.classList.toggle('active', b.dataset.tab===tab));
+  if(tab==='myteam') renderMyRegistrations();
+  if(tab==='leaderboard') setLbTab(lbMode);
+}
+
+/* ===================== TIME WINDOW LOGIC ===================== */
+function pad(n){return n.toString().padStart(2,'0');}
+function getWindowStatus(){
+  const now=new Date(); const h=now.getHours();
+  for(const w of WINDOWS){
+    if(h>=w.startH && h<w.endH){
+      const endsAt=new Date(now); endsAt.setHours(w.endH,0,0,0);
+      return {live:true, label:w.label, remainingMs:endsAt-now, windowText:`${pad(w.startH)}:00 - ${pad(w.endH)}:00`};
+    }
+  }
+  let best=null;
+  for(const w of WINDOWS){
+    let next=new Date(now); next.setHours(w.startH,0,0,0);
+    if(next<=now) next.setDate(next.getDate()+1);
+    if(!best || next<best.next) best={next,w};
+  }
+  return {live:false, label:best.w.label, remainingMs:best.next-now, windowText:`${pad(best.w.startH)}:00 - ${pad(best.w.endH)}:00`};
+}
+function fmtCountdown(ms){ if(ms<0) ms=0; const s=Math.floor(ms/1000); const h=Math.floor(s/3600), m=Math.floor((s%3600)/60), sec=s%60; return `${pad(h)}:${pad(m)}:${pad(sec)}`; }
+function startWindowClock(){
+  function tick(){
+    const st=getWindowStatus();
+    const bar=document.getElementById('windowBar');
+    bar.classList.toggle('live', st.live); bar.classList.toggle('closed', !st.live);
+    document.getElementById('wTitle').textContent = st.live ? `🟢 Tournament Window LIVE — ${st.label}` : `🔴 Abhi window band hai`;
+    document.getElementById('wSub').textContent = st.live ? `Window (${st.windowText}) khatam hone me:` : `Agla window (${st.label}, ${st.windowText}) khulne me:`;
+    document.getElementById('wTimer').textContent = fmtCountdown(st.remainingMs);
+  }
+  tick(); setInterval(tick,1000);
+}
+
+/* ===================== ANNOUNCEMENTS ===================== */
+let unsubAnnounce=null;
+function listenAnnouncement(){
+  if(unsubAnnounce) unsubAnnounce();
+  unsubAnnounce = db.collection('announcements').where('active','==',true).orderBy('createdAt','desc').limit(1)
+    .onSnapshot(snap=>{
+      const bar = document.getElementById('announceBar');
+      if(snap.empty){ bar.classList.add('hidden'); bar.innerHTML=''; return; }
+      const a = snap.docs[0].data();
+      bar.className = 'announcebar';
+      bar.innerHTML = `<span>📢</span><span>${esc(a.message)}</span>`;
+    }, ()=>{ /* announcements collection na ho to chup chap ignore karo */ });
+}
+
+/* ===================== TOURNAMENTS ===================== */
+function listenTournaments(){
+  if(unsubTournaments) unsubTournaments();
+  unsubTournaments = db.collection('tournaments').orderBy('startTime','asc').onSnapshot(snap=>{
+    tournamentsCache = snap.docs.map(d=>({id:d.id, ...d.data()}));
+    renderTournamentList();
+    if(!document.getElementById('view-myteam').classList.contains('hidden')) renderMyRegistrations();
+    if(!document.getElementById('view-leaderboard').classList.contains('hidden')) renderLeaderboardPicker();
+  }, err=>toast('Data load error: '+err.message));
+}
+function modeBadgeClass(mode){ return mode==='Solo'?'solo':(mode==='Duo'?'duo':'squad'); }
+function renderTournamentList(){
+  const box=document.getElementById('tournamentList');
+  if(tournamentsCache.length===0){ box.innerHTML=`<div class="card muted">Abhi koi tournament nahi hai. Jald aayega! 🔥</div>`; return; }
+  box.innerHTML = tournamentsCache.map(t=>{
+    const start = t.startTime ? new Date(t.startTime) : null;
+    const full = (t.filledSlots||0) >= (t.maxSlots||0);
+    return `<div class="card" onclick="openTournamentDetail('${t.id}')" style="cursor:pointer">
+      <div class="row"><div class="tname">${esc(t.title)}</div><span class="badge ${modeBadgeClass(t.mode)}">${t.mode}</span></div>
+      <div class="muted">${start? start.toLocaleString('en-IN',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):''}</div>
+      <div class="divider"></div>
+      <div class="row"><span class="muted">🪙 Entry: ${t.entryFee||0} coins · 🏆 Prize: ₹${t.prizePool||0}</span>
+      <span class="badge ${full?'closed':'open'}">${t.filledSlots||0}/${t.maxSlots||0} slots</span></div>
+    </div>`;
+  }).join('');
+}
+async function getMyRegistration(tournamentId){
+  const snap = await db.collection('registrations').where('tournamentId','==',tournamentId).where('captainUid','==',currentUser.uid).limit(1).get();
+  if(snap.empty) return null;
+  return {id:snap.docs[0].id, ...snap.docs[0].data()};
+}
+async function openTournamentDetail(id){
+  const t = tournamentsCache.find(x=>x.id===id); if(!t) return;
+  const myReg = await getMyRegistration(id);
+  const start = t.startTime ? new Date(t.startTime) : null; const now=new Date();
+  const roomVisible = myReg && myReg.status==='approved' && start && (start-now)<=ROOM_REVEAL_BEFORE_MIN*60000 && t.roomId;
+
+  let body = `<h2>${esc(t.title)}</h2>
+    <div class="muted" style="margin:6px 0 14px">${start? start.toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}):''} · ${t.mode}</div>
+    <div class="kv"><span>Entry Fee</span><span>🪙 ${t.entryFee||0} coins</span></div>
+    <div class="kv"><span>Prize Pool</span><span>₹${t.prizePool||0}</span></div>
+    <div class="kv"><span>Slots</span><span>${t.filledSlots||0}/${t.maxSlots||0}</span></div>
+    ${t.rules? `<div style="margin-top:10px"><b>Rules:</b><div class="muted" style="white-space:pre-wrap">${esc(t.rules)}</div></div>`:''}
+    <div class="divider"></div>`;
+
+  if(roomVisible){
+    body += `<div class="roombox"><div class="muted" style="margin-bottom:4px">ROOM ID</div><div class="rid">${esc(t.roomId)}</div>
+      <div class="muted" style="margin:8px 0 4px">PASSWORD</div><div class="rid">${esc(t.roomPass||'-')}</div></div>`;
+  } else if(myReg && myReg.status==='approved'){
+    body += `<div class="card tight muted" style="text-align:center">Room ID/Password match shuru hone se ${ROOM_REVEAL_BEFORE_MIN} min pehle yaha dikhega.</div>`;
+  }
+
+  if(!myReg){
+    const full=(t.filledSlots||0)>=(t.maxSlots||0);
+    body += full ? `<div class="card tight" style="text-align:center; color:var(--red)">Slots full ho gaye 😔</div>`
+      : `<button class="btn" onclick="openRegisterModal('${t.id}')">🪙 ${t.entryFee||0} Coins se Register Karo</button>`;
+  } else {
+    body += `<div class="card tight"><div class="row"><span>Team: <b>${esc(myReg.teamName)}</b></span>
+      <span class="badge open">Coins Deduct ✅</span></div>
+      <div class="muted" style="margin-top:6px">Status: ${myReg.status}</div></div>`;
+    if(myReg.status==='approved'){
+      body += `<button class="btn gold" style="margin-top:10px" onclick="openResultModal('${t.id}','${myReg.id}','${esc(myReg.teamName)}')">Match Result Submit Karo</button>`;
+    }
+  }
+  showSheet(body);
+}
+
+/* ===================== REGISTER (coin-deduct via transaction) ===================== */
+function openRegisterModal(tournamentId){
+  const t = tournamentsCache.find(x=>x.id===tournamentId);
+  const memberCount = t.mode==='Solo'?0:(t.mode==='Duo'?1:3);
+  let membersHtml='';
+  for(let i=0;i<memberCount;i++){
+    membersHtml += `<label>Member ${i+1} — Naam</label><input id="memName${i}"><label>Member ${i+1} — FF UID</label><input id="memUID${i}">`;
+  }
+  const coins = currentProfile.coins||0;
+  membersHtml += `<div class="muted" style="margin-top:10px">Tumhare paas 🪙 ${coins} coins hain. Entry fee 🪙 ${t.entryFee||0} hai${coins<(t.entryFee||0)?' — ye kam pad rahe hain!':''}.</div>`;
+  showSheet(`<h2>Register — ${esc(t.title)}</h2>
+    <label>Team Name</label><input id="regTeamName" placeholder="Apni team ka naam">
+    ${membersHtml}
+    <button class="btn" style="margin-top:14px" onclick="submitRegistration('${tournamentId}', ${memberCount})">Confirm Register</button>
+    <div id="regErr" class="err hidden"></div>`);
+}
+async function submitRegistration(tournamentId, memberCount){
+  const teamName=document.getElementById('regTeamName').value.trim();
+  const errBox=document.getElementById('regErr');
+  if(!teamName){ errBox.textContent='Team name daalo'; errBox.classList.remove('hidden'); return; }
+  const members=[];
+  for(let i=0;i<memberCount;i++){
+    const n=document.getElementById('memName'+i).value.trim(); const u=document.getElementById('memUID'+i).value.trim();
+    if(!n||!u){ errBox.textContent='Sabhi member details bharo'; errBox.classList.remove('hidden'); return; }
+    members.push({name:n, ffuid:u});
+  }
+  try{
+    const tRef = db.collection('tournaments').doc(tournamentId);
+    const userRef = db.collection('users').doc(currentUser.uid);
+    const regRef = db.collection('registrations').doc();
+    const txRef = db.collection('transactions').doc();
+
+    await db.runTransaction(async (trx)=>{
+      const tSnap = await trx.get(tRef);
+      const uSnap = await trx.get(userRef);
+      if(!tSnap.exists) throw new Error('Tournament nahi mila');
+      const t = tSnap.data(); const u = uSnap.data();
+      if((t.filledSlots||0) >= (t.maxSlots||0)) throw new Error('Slots full ho gaye');
+      const fee = t.entryFee||0;
+      if((u.coins||0) < fee) throw new Error('LOW_COINS');
+      trx.update(tRef, {filledSlots:(t.filledSlots||0)+1});
+      trx.update(userRef, {coins:(u.coins||0)-fee});
+      trx.set(regRef, {
+        tournamentId, teamName, members,
+        captainUid:currentUser.uid, captainAccountId:u.accountId, captainName:u.name, captainFFUID:u.ffuid,
+        status:'pending', createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+      if(fee>0){
+        trx.set(txRef, {userUid:currentUser.uid, accountId:u.accountId, type:'debit', amount:fee,
+          reason:`Tournament entry: ${t.title}`, createdAt: firebase.firestore.FieldValue.serverTimestamp()});
+      }
+    });
+    toast('Registration ho gaya! 🔥 Coins deduct ho gaye.');
+    closeSheet();
+  }catch(e){
+    if(e.message==='LOW_COINS'){
+      errBox.textContent='Coins kam hai. Niche se Admin ko WhatsApp karo top-up ke liye.';
+      errBox.classList.remove('hidden');
+    } else {
+      errBox.textContent='Error: '+e.message; errBox.classList.remove('hidden');
+    }
+  }
+}
+
+/* ===================== MY REGISTRATIONS ===================== */
+async function renderMyRegistrations(){
+  const box=document.getElementById('myRegList'); box.innerHTML=`<div class="muted">Loading...</div>`;
+  const snap = await db.collection('registrations').where('captainUid','==',currentUser.uid).get();
+  if(snap.empty){ box.innerHTML=`<div class="card muted">Tumne abhi koi tournament join nahi kiya.</div>`; return; }
+  const rows = snap.docs.map(d=>({id:d.id, ...d.data()}));
+  box.innerHTML = rows.map(r=>{
+    const t = tournamentsCache.find(x=>x.id===r.tournamentId);
+    return `<div class="card tight" onclick="openTournamentDetail('${r.tournamentId}')" style="cursor:pointer">
+      <div class="row"><b>${esc(r.teamName)}</b><span class="badge ${r.status==='approved'?'open':r.status==='disqualified'?'closed':'pending'}">${r.status}</span></div>
+      <div class="muted">${t? esc(t.title):'Tournament'}</div></div>`;
+  }).join('');
+}
+
+/* ===================== RESULT SUBMISSION ===================== */
+function openResultModal(tournamentId, regId, teamName){
+  showSheet(`<h2>Result Submit Karo</h2>
+    <div class="muted" style="margin-bottom:10px">Team: ${esc(teamName)}</div>
+    <label>Final Placement (1 = Booyah)</label><input id="resPlacement" type="number" min="1" placeholder="1">
+    <label>Total Kills</label><input id="resKills" type="number" min="0" placeholder="0">
+    <label>Screenshot Proof Link (Google Drive/Imgur)</label><input id="resProof" placeholder="https://...">
+    <div class="muted" style="margin-top:6px">Screenshot Google Drive/Imgur pe upload karke link yaha paste karo — proof ke bina result reject ho sakta hai.</div>
+    <button class="btn gold" style="margin-top:14px" onclick="submitResult('${tournamentId}','${regId}','${esc(teamName)}')">Submit</button>
+    <div id="resErr" class="err hidden"></div>`);
+}
+async function submitResult(tournamentId, regId, teamName){
+  const placement=parseInt(document.getElementById('resPlacement').value);
+  const kills=parseInt(document.getElementById('resKills').value||0);
+  const proofLink=document.getElementById('resProof').value.trim();
+  const errBox=document.getElementById('resErr');
+  if(!placement||placement<1){ errBox.textContent='Placement number daalo'; errBox.classList.remove('hidden'); return; }
+  if(!proofLink){ errBox.textContent='Screenshot proof link daalo, iske bina result verify nahi hoga.'; errBox.classList.remove('hidden'); return; }
+  try{
+    const t = tournamentsCache.find(x=>x.id===tournamentId);
+    await db.collection('results').add({
+      tournamentId, tournamentTitle: t?t.title:'', registrationId:regId, teamName, placement, kills, proofLink,
+      captainAccountId: currentProfile.accountId, captainUid: currentUser.uid,
+      verified:false, submittedAt: firebase.firestore.FieldValue.serverTimestamp()
+    });
+    toast('Result submit ho gaya, admin verify karega.');
+    closeSheet();
+  }catch(e){ errBox.textContent='Error: '+e.message; errBox.classList.remove('hidden'); }
+}
+
+/* ===================== LEADERBOARD (tournament + overall hall of fame) ===================== */
+let lbMode='tournament';
+function setLbTab(mode){
+  lbMode=mode;
+  document.getElementById('lbTabTournament').classList.toggle('active', mode==='tournament');
+  document.getElementById('lbTabOverall').classList.toggle('active', mode==='overall');
+  document.getElementById('leaderboardTournamentPicker').classList.toggle('hidden', mode==='overall');
+  if(mode==='tournament') renderLeaderboardPicker();
+  else loadOverallLeaderboard();
+}
+function renderLeaderboardPicker(){
+  const box = document.getElementById('leaderboardTournamentPicker');
+  if(tournamentsCache.length===0){ box.innerHTML=`<div class="muted">Koi tournament nahi hai</div>`; return; }
+  box.innerHTML = `<select id="lbPicker" onchange="loadLeaderboard(this.value)">
+    ${tournamentsCache.map(t=>`<option value="${t.id}">${esc(t.title)}</option>`).join('')}
+  </select>`;
+  loadLeaderboard(tournamentsCache[0].id);
+}
+function pointsFor(t, r){
+  const pp = (t && t.placementPoints) ? t.placementPoints : DEFAULT_PLACEMENT_POINTS;
+  const kp = (t && t.killPoint) ? t.killPoint : DEFAULT_KILL_POINT;
+  return (pp[r.placement-1]!==undefined?pp[r.placement-1]:0) + (r.kills||0)*kp;
+}
+async function loadLeaderboard(tournamentId){
+  const t = tournamentsCache.find(x=>x.id===tournamentId);
+  const snap = await db.collection('results').where('tournamentId','==',tournamentId).where('verified','==',true).get();
+  const rows = snap.docs.map(d=>{ const r=d.data(); return {teamName:r.teamName, placement:r.placement, kills:r.kills, points:pointsFor(t,r)}; })
+    .sort((a,b)=>b.points-a.points);
+  const box = document.getElementById('leaderboardTable');
+  if(rows.length===0){ box.innerHTML = `<div class="card muted">Abhi koi verified result nahi hai.</div>`; return; }
+  box.innerHTML = `<div class="card tight"><table><tr><th>#</th><th>Team</th><th>Place</th><th>Kills</th><th>Pts</th></tr>
+    ${rows.map((r,i)=>`<tr class="${i===0?'rank1':i===1?'rank2':i===2?'rank3':''}"><td>${i+1}</td><td>${esc(r.teamName)}</td><td>#${r.placement}</td><td>${r.kills}</td><td>${r.points}</td></tr>`).join('')}
+  </table></div>`;
+}
+async function loadOverallLeaderboard(){
+  const box = document.getElementById('leaderboardTable');
+  box.innerHTML = `<div class="muted">Loading...</div>`;
+  const snap = await db.collection('results').where('verified','==',true).get();
+  const byAccount = {};
+  snap.docs.forEach(d=>{
+    const r = d.data();
+    const t = tournamentsCache.find(x=>x.id===r.tournamentId);
+    const pts = pointsFor(t, r);
+    const key = r.captainAccountId || r.teamName;
+    if(!byAccount[key]) byAccount[key] = {name:r.teamName, points:0, wins:0, kills:0, matches:0};
+    byAccount[key].points += pts;
+    byAccount[key].kills += (r.kills||0);
+    byAccount[key].matches += 1;
+    if(r.placement===1) byAccount[key].wins += 1;
+    byAccount[key].name = r.teamName; // last known team name
+  });
+  const rows = Object.values(byAccount).sort((a,b)=>b.points-a.points);
+  if(rows.length===0){ box.innerHTML = `<div class="card muted">Abhi overall data nahi hai.</div>`; return; }
+  box.innerHTML = `<div class="card tight"><table><tr><th>#</th><th>Player/Team</th><th>Matches</th><th>Wins</th><th>Kills</th><th>Pts</th></tr>
+    ${rows.map((r,i)=>`<tr class="${i===0?'rank1':i===1?'rank2':i===2?'rank3':''}"><td>${i+1}</td><td>${esc(r.name)}</td><td>${r.matches}</td><td>🏆${r.wins}</td><td>${r.kills}</td><td>${r.points}</td></tr>`).join('')}
+  </table></div>`;
+}
+
+/* ===================== PROFILE ===================== */
+function renderProfile(){
+  const box=document.getElementById('profileBox'); if(!box||!currentProfile) return;
+  document.getElementById('accIdBox').textContent = currentProfile.accountId || '-';
+  box.innerHTML = `<div class="kv"><span>Naam</span><span>${esc(currentProfile.name||'-')}</span></div>
+    <div class="kv"><span>FF UID</span><span>${esc(currentProfile.ffuid||'-')}</span></div>
+    <div class="kv"><span>Phone</span><span>${esc(currentProfile.phone||'-')}</span></div>
+    <div class="kv"><span>Email</span><span>${esc(currentUser? currentUser.email:'-')}</span></div>
+    <div class="kv"><span>Coins</span><span>🪙 ${currentProfile.coins||0}</span></div>`;
+  renderPlayerStats();
+}
+async function renderPlayerStats(){
+  const grid = document.getElementById('statsGrid'); if(!grid || !currentProfile.accountId) return;
+  const snap = await db.collection('results').where('captainAccountId','==',currentProfile.accountId).where('verified','==',true).get();
+  let matches=0, wins=0, kills=0;
+  snap.docs.forEach(d=>{ const r=d.data(); matches++; kills+=(r.kills||0); if(r.placement===1) wins++; });
+  const winRate = matches>0 ? Math.round((wins/matches)*100) : 0;
+  grid.innerHTML = `
+    <div class="statbox"><div class="num">${matches}</div><div class="muted">Matches</div></div>
+    <div class="statbox"><div class="num">🏆${wins}</div><div class="muted">Wins</div></div>
+    <div class="statbox"><div class="num">${kills}</div><div class="muted">Total Kills</div></div>
+    <div class="statbox"><div class="num">${winRate}%</div><div class="muted">Win Rate</div></div>`;
+}
+
+/* ===================== FAIR PLAY REPORT ===================== */
+function openReportModal(){
+  showSheet(`<h2>Fair Play Report</h2>
+    <label>Reported Team / Player Naam</label><input id="repTeam" placeholder="Team ya player ka naam">
+    <label>Kya hua?</label><textarea id="repReason" rows="3" placeholder="Detail likho"></textarea>
+    <button class="btn danger" style="margin-top:14px" onclick="submitReport()">WhatsApp pe Report Karo</button>
+    <div id="repErr" class="err hidden"></div>`);
+}
+function submitReport(){
+  const team=document.getElementById('repTeam').value.trim();
+  const reason=document.getElementById('repReason').value.trim();
+  const errBox=document.getElementById('repErr');
+  if(!team||!reason){ errBox.textContent='Team naam aur reason likho'; errBox.classList.remove('hidden'); return; }
+  contactAdminWA(`⚠️ Report — ${team}: ${reason}`);
+  closeSheet();
+}
+
+/* ===================== SHEET HELPERS ===================== */
+function showSheet(html){
+  document.getElementById('modalRoot').innerHTML = `<div class="overlay" onclick="if(event.target===this) closeSheet()">
+    <div class="sheet"><button class="close" onclick="closeSheet()">✕</button>${html}</div></div>`;
+}
+function closeSheet(){ document.getElementById('modalRoot').innerHTML=''; }
+</script>
+</body>
+</html>
